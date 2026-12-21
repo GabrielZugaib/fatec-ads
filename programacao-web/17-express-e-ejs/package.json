@@ -1,0 +1,21 @@
+{
+  "name": "sitefatec",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site Fatec Sorocaba",
+  "license": "ISC",
+  "author": "Gabriel Zugaib",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "ejs": "^6.0.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
