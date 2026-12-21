@@ -1,0 +1,22 @@
+@startuml
+' Refeito a partir da imagem: o texto original não estava no repositório.
+class ListaDeComprasMensal {
+    - mesAno: String
+    - totalEstimado: Float
+    + calcularTotalEstimado(): Float
+    + analisarCompras(): void
+}
+class ItemDaLista {
+    - quantidadeComprada: Float
+}
+class Produto {
+    - nome: String
+    - unidadeCompra: String
+    - quantidadePrevista: Float
+    - precoEstimado: Float
+    + atualizarQuantidadePrevista(novaQtd: Float): void
+    + atualizarPrecoEstimado(novoPreco: Float): void
+}
+ListaDeComprasMensal "1" *-- "1..*" ItemDaLista : contém >
+ItemDaLista "0..*" --> "1" Produto : refere-se a >
+@enduml
