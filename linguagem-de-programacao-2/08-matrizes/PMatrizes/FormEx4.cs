@@ -1,16 +1,9 @@
-﻿using Microsoft.VisualBasic;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PMatrizes
 {
+    /// <summary>Tamanho de 10 nomes, sem contar os espaços.</summary>
     public partial class FormEx4 : Form
     {
         public FormEx4()
@@ -20,29 +13,12 @@ namespace PMatrizes
 
         private void btnNomes_Click(object sender, EventArgs e)
         {
-            string[] vetorNome = new string[10];
-            int[] vetorTamanho = new int[10];
-            string auxiliar = "";
-
+            listboxNomes.Items.Clear();
             for (int i = 0; i < 10; i++)
             {
-                auxiliar = Interaction.InputBox("Digite o nome para saber seu tamanho (sem espaços)", "Entrada de dados");
-
-                if (auxiliar.Replace(" ", "").Length == 0)
-                {
-                    MessageBox.Show("Digite nome válido!");
-                    i--;
-                }
-                else
-                {
-                    vetorNome[i] = auxiliar;
-                    vetorTamanho[i] = auxiliar.Replace(" ", "").Length;
-                }
-
-                listboxNomes.Items.Add($"Nome {vetorNome[i]}, tamanho {vetorTamanho[i]}");
-
-
-
+                string nome = Entrada.Texto("Digite o nome " + (i + 1) + " de 10", "Entrada de dados");
+                if (nome == null) return;
+                listboxNomes.Items.Add("Nome " + nome + ", tamanho " + nome.Replace(" ", "").Length);
             }
         }
     }

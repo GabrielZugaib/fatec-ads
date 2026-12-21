@@ -176,7 +176,6 @@
             this.bnvFabricante.Size = new System.Drawing.Size(900, 31);
             this.bnvFabricante.TabIndex = 6;
             this.bnvFabricante.Text = "bindingNavigator1";
-            this.bnvFabricante.RefreshItems += new System.EventHandler(this.bnvFabricante_RefreshItems);
             // 
             // bindingNavigatorMovePreviousItem
             // 

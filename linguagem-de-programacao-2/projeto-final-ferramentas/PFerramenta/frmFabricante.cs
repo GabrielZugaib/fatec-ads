@@ -1,21 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+using System;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PFerramenta
 {
     public partial class frmFabricante : Form
     {
-
-        private BindingSource bnFabricante = new BindingSource();
-        private bool bInclusao = false;
-        private DataSet dsFabricante = new DataSet();
+        private readonly BindingSource bnFabricante = new BindingSource();
+        private bool incluindo;
 
         public frmFabricante()
         {
@@ -24,167 +16,82 @@ namespace PFerramenta
 
         private void frmFabricante_Load(object sender, EventArgs e)
         {
-
-            try
+            Tentar(delegate
             {
-                Fabricante RegCat = new Fabricante();
-                dsFabricante.Tables.Add(RegCat.Listar());
-                bnFabricante.DataSource = dsFabricante.Tables["FABRICANTE"];
+                Recarregar();
                 dgvFabricante.DataSource = bnFabricante;
                 bnvFabricante.BindingSource = bnFabricante;
-
-                txtId.DataBindings.Add("TEXT", bnFabricante, "id");
-                txtNome.DataBindings.Add("TEXT", bnFabricante, "NOMEFANTASIA");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-
+                txtId.DataBindings.Add("Text", bnFabricante, "id");
+                txtNome.DataBindings.Add("Text", bnFabricante, "nomefantasia");
+            });
         }
 
         private void btnNovoRegistro_Click(object sender, EventArgs e)
         {
-            if (tbFabricante.SelectedIndex == 0)
-            {
-                tbFabricante.SelectTab(1);
-            }
-
+            tbFabricante.SelectTab(1);
             bnFabricante.AddNew();
-            txtNome.Enabled = true;
-            txtNome.Focus();
-            btnSalvar.Enabled = true;
-            btnAlterar.Enabled = false;
-            btnNovoRegistro.Enabled = false;
-            btnExcluir.Enabled = false;
-            btnCancelar.Enabled = true;
-            bInclusao = true;
-        }
-
-        private void btnSalvar_Click(object sender, EventArgs e)
-        {
-            if (txtNome.Text == "" || (txtNome.Text.Replace(" ", "").Length < 5))
-            {
-                MessageBox.Show("Fabricante Inválida!");
-            }
-            else
-            {
-                Fabricante RegFab = new Fabricante();
-                RegFab.IdFabricante = Convert.ToInt32(txtId.Text);
-                RegFab.NomeFantasia  = txtNome.Text;
-                if (bInclusao)
-                {
-                    if (RegFab.Salvar() > 0)
-                    {
-                        MessageBox.Show("Fabricante adicionada com sucesso!");
-
-                        txtId.Enabled = false;
-                        txtNome.Enabled = false;
-                        btnSalvar.Enabled = false;
-                        btnAlterar.Enabled = true;
-                        btnNovoRegistro.Enabled = true;
-                        btnExcluir.Enabled = true;
-                        btnCancelar.Enabled = false;
-                        bInclusao = false;
-
-                        dsFabricante.Tables.Clear();
-                        dsFabricante.Tables.Add(RegFab.Listar());
-                        bnFabricante.DataSource = dsFabricante.Tables["Fabricante"];
-
-                    }
-                    else
-                    {
-                        MessageBox.Show("Erro ao gravar Fabricante!");
-                    }
-
-                }
-                else
-                {
-                    if (RegFab.Alterar() > 0)
-                    {
-                        MessageBox.Show("Fabricante adicionada com sucesso!");
-
-                        txtId.Enabled = false;
-                        txtNome.Enabled = false;
-                        btnSalvar.Enabled = false;
-                        btnAlterar.Enabled = true;
-                        btnNovoRegistro.Enabled = true;
-                        btnExcluir.Enabled = true;
-                        btnCancelar.Enabled = false;
-
-                        dsFabricante.Tables.Clear();
-                        dsFabricante.Tables.Add(RegFab.Listar());
-                        bnFabricante.DataSource = dsFabricante.Tables["Fabricante"];
-
-                    }
-                    else
-                    {
-                        MessageBox.Show("Erro ao alterar Fabricante!");
-                    }
-
-                }
-            }
+            Editar(true);
+            incluindo = true;
         }
 
         private void btnAlterar_Click(object sender, EventArgs e)
         {
-            if (tbFabricante.SelectedIndex == 0)
+            if (bnFabricante.Current == null) return;
+            tbFabricante.SelectTab(1);
+            Editar(true);
+            incluindo = false;
+        }
+
+        private void btnSalvar_Click(object sender, EventArgs e)
+        {
+            string texto = txtNome.Text.Trim();
+            if (texto.Length < 2)
             {
-                tbFabricante.SelectTab(1);
+                MessageBox.Show("Fabricante inválido: use pelo menos 2 letras.");
+                txtNome.Focus();
+                return;
             }
-            
-            txtNome.Enabled = true;
-            txtNome.Focus();
-            btnSalvar.Enabled = true;
-            btnAlterar.Enabled = false;
-            btnNovoRegistro.Enabled = false;
-            btnExcluir.Enabled = false;
-            btnCancelar.Enabled = true;
-            bInclusao = false;
+
+            Tentar(delegate
+            {
+                Fabricante registro = new Fabricante { NomeFantasia = texto };
+                bool gravou;
+                if (incluindo)
+                {
+                    gravou = registro.Salvar() > 0;
+                }
+                else
+                {
+                    registro.IdFabricante = IdAtual();
+                    gravou = registro.Alterar() > 0;
+                }
+
+                MessageBox.Show(!gravou ? "Erro ao gravar!" : incluindo ? "Fabricante adicionado com sucesso!" : "Fabricante alterado com sucesso!");
+                if (!gravou) return;
+                Editar(false);
+                Recarregar();
+            });
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             bnFabricante.CancelEdit();
-            txtNome.Enabled = false;
-            btnSalvar.Enabled = false;
-            btnAlterar.Enabled = true;
-            btnNovoRegistro.Enabled = true;
-            btnExcluir.Enabled = true;
-            btnCancelar.Enabled = false;
-            bInclusao = false;
+            Editar(false);
         }
 
         private void btnExcluir_Click(object sender, EventArgs e)
         {
-            if (tbFabricante.SelectedIndex == 0)
+            if (bnFabricante.Current == null) return;
+            tbFabricante.SelectTab(1);
+            if (MessageBox.Show("Confirma a exclusão?", "Excluir", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
 
+            Tentar(delegate
             {
-                tbFabricante.SelectTab(1);
-
-            }
-
-            if (MessageBox.Show("Confima exclusão?", "Yes or No", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
-            {
-
-                Fabricante RegCat = new Fabricante();
-                RegCat.IdFabricante = Convert.ToInt16(txtId.Text);
-
-                if (RegCat.Excluir() > 0)
-                {
-                    MessageBox.Show("Fabricante excluída com sucesso!");
-
-                    Fabricante R = new Fabricante();
-                    dsFabricante.Tables.Clear();
-                    dsFabricante.Tables.Add(R.Listar());
-                    bnFabricante.DataSource = dsFabricante.Tables["Fabricante"];
-                }
-                else
-                {
-                    MessageBox.Show("Erro ao excluir Fabricante!");
-                }
-            }
-
+                Fabricante registro = new Fabricante { IdFabricante = IdAtual() };
+                MessageBox.Show(registro.Excluir() > 0 ? "Fabricante excluído com sucesso!" : "Erro ao excluir!");
+                Recarregar();
+            });
         }
 
         private void btnSair_Click(object sender, EventArgs e)
@@ -192,9 +99,40 @@ namespace PFerramenta
             Close();
         }
 
-        private void bnvFabricante_RefreshItems(object sender, EventArgs e)
+        private int IdAtual()
         {
+            return Convert.ToInt32(((DataRowView)bnFabricante.Current)["id"]);
+        }
 
+        private void Recarregar()
+        {
+            bnFabricante.DataSource = new Fabricante().Listar();
+        }
+
+        // Liga e desliga os campos num lugar só; antes o bloco se repetia em cada botão e um deles ficou para trás.
+        private void Editar(bool ligado)
+        {
+            txtNome.Enabled = ligado;
+            btnSalvar.Enabled = ligado;
+            btnCancelar.Enabled = ligado;
+            btnNovoRegistro.Enabled = !ligado;
+            btnAlterar.Enabled = !ligado;
+            btnExcluir.Enabled = !ligado;
+            dgvFabricante.Enabled = !ligado;
+            bnvFabricante.Enabled = !ligado; // trocar de linha no meio da edição gravaria no registro errado
+            if (ligado) txtNome.Focus();
+        }
+
+        private static void Tentar(Action acao)
+        {
+            try
+            {
+                acao();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Banco.Explicar(ex));
+            }
         }
     }
 }

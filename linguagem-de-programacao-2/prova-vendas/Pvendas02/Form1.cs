@@ -1,73 +1,62 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 using Microsoft.VisualBasic;
 
 namespace Pvendas02
 {
+    /// <summary>Lê as vendas de 2 meses por 4 semanas e mostra os totais.</summary>
     public partial class Form1 : Form
     {
+        private const int Meses = 2, Semanas = 4;
+
         public Form1()
         {
             InitializeComponent();
         }
 
-        
+        private void btnverificar_Click(object sender, EventArgs e)
+        {
+            double[,] valores = new double[Meses, Semanas];
+            for (int i = 0; i < Meses; i++)
+                for (int j = 0; j < Semanas; j++)
+                    if (!LerValor(i + 1, j + 1, out valores[i, j])) return; // Cancelar sai da leitura
+
+            listboxtotal.Items.Clear();
+            double totalGeral = 0;
+            for (int i = 0; i < Meses; i++)
+            {
+                double totalMes = 0; // tem de nascer dentro do laço: foi este o erro da prova
+                for (int j = 0; j < Semanas; j++)
+                {
+                    listboxtotal.Items.Add("Mês " + (i + 1) + " - Semana " + (j + 1) + ": " + valores[i, j].ToString("N2"));
+                    totalMes += valores[i, j];
+                }
+                listboxtotal.Items.Add(">> Total Mês: " + totalMes.ToString("N2"));
+                listboxtotal.Items.Add("----------------------");
+                totalGeral += totalMes;
+            }
+            listboxtotal.Items.Add(">> Total Geral: " + totalGeral.ToString("N2"));
+        }
+
+        private static bool LerValor(int mes, int semana, out double valor)
+        {
+            while (true)
+            {
+                string texto = Interaction.InputBox("Digite o valor do mês " + mes + " - Semana " + semana + ":");
+                if (texto == "") { valor = 0; return false; }
+                if (double.TryParse(texto, out valor) && valor >= 0) return true;
+                MessageBox.Show("Valor inválido: digite um número maior ou igual a zero!");
+            }
+        }
+
         private void btnlimpar_Click(object sender, EventArgs e)
         {
-           listboxtotal.Items.Clear();
+            listboxtotal.Items.Clear();
         }
 
         private void btnfechar_Click(object sender, EventArgs e)
         {
             Close();
         }
-
-        private void btnverificar_Click(object sender, EventArgs e)
-        {
-            double[,] valores = new double [2, 4];
-            string auxiliar ="";
-            double totalmes=0, totalgeral=0;
-            int i, j;
-            double davez;
-
-            for (i = 0; i < 2; i++)
-            {
-                for (j = 0; j < 4; j++)
-                {
-                    auxiliar = Interaction.InputBox("Digite o valor do mês " + (i + 1) + " - " + "Semana " + (j + 1) + ":");
-
-                    if (!double.TryParse(auxiliar, out valores[i, j]) || (valores[i, j] < 0) || auxiliar.Length == 0)
-                    {
-                        MessageBox.Show("Valor inálido para o mês digite um número positivo!");
-                        j--;
-                    }
-                    else
-                    {
-                        davez = Convert.ToDouble(auxiliar);
-                        listboxtotal.Items.Add("Total do mês : " + (i + 1) + " - " + "Semana " + (j + 1) + ":"+ davez);
-                        totalmes = totalmes + davez;
-
-                        
-                    }
-                    
-                }
-                listboxtotal.Items.Add(">> Total Mês : " + totalmes);
-                totalgeral = totalmes + totalgeral;  //////////////LINHA QUE FALTOU///
-                totalmes = 0;                        //////////////LINHA QUE FALTOU///
-                listboxtotal.Items.Add("----------------------");
-                totalgeral= totalgeral+ totalmes;
-            }
-            
-            listboxtotal.Items.Add(">> Total Geral : " + totalgeral);
-
-        }
     }
-
 }

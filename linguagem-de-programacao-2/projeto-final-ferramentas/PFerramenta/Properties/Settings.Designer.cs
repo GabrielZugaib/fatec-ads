@@ -26,8 +26,7 @@ namespace PFerramenta.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=SEU_SERVIDOR;Initial Catalog=LP2;Persist Security Info=True;User ID=SEU_USUARIO" +
-            "2;Password=SUA_SENHA;Encrypt=True;TrustServerCertificate=True")]
+        [global::System.Configuration.DefaultSettingValueAttribute(@"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=LP2;Integrated Security=True")]
         public string LP2ConnectionString {
             get {
                 return ((string)(this["LP2ConnectionString"]));

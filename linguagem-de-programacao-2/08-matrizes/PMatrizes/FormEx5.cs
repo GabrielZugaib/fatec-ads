@@ -1,18 +1,14 @@
-﻿using Microsoft.VisualBasic;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PMatrizes
 {
+    /// <summary>Corrige a prova de 3 alunos com 10 questões de A a E.</summary>
     public partial class FormEx5 : Form
     {
+        private const string Gabarito = "ABCDEABCDE";
+        private const int Alunos = 3;
+
         public FormEx5()
         {
             InitializeComponent();
@@ -20,41 +16,34 @@ namespace PMatrizes
 
         private void btnVerificarNotas_Click(object sender, EventArgs e)
         {
+            listboxNotas.Items.Clear();
+            char[,] respostas = new char[Alunos, Gabarito.Length];
+            for (int i = 0; i < Alunos; i++)
             {
-                int N = 3;
-                char[] gabarito = { 'A', 'B', 'C', 'D', 'E', 'A', 'B', 'C', 'D', 'E' };
-                char[,] respostas = new char[N, 10];
-
-                for (int i = 0; i < N; i++)
+                int acertos = 0;
+                for (int j = 0; j < Gabarito.Length; j++)
                 {
-                    for (int j = 0; j < 10; j++)
-                    {
-                        string resposta = Interaction.InputBox($"Aluno {i + 1}, Questão {j + 1}:", "Entrada de Resposta", "", -1, -1).ToUpper();
-                        if (resposta.Length == 1 && "ABCDE".Contains(resposta))
-                        {
-                            respostas[i, j] = resposta[0];
-                        }
-                        else
-                        {
-                            MessageBox.Show("Resposta inválida! Deve ser A, B, C, D ou E.");
-                            j--; // Repetir a questão
-                        }
-                    }
+                    if (!LerResposta(i + 1, j + 1, out respostas[i, j])) return;
+                    if (respostas[i, j] == Gabarito[j]) acertos++;
                 }
-                listboxNotas.Items.Clear();
+                listboxNotas.Items.Add("Aluno " + (i + 1) + ": " + acertos + " acertos");
+            }
+        }
 
-                for (int i = 0; i < N; i++)
+        private static bool LerResposta(int aluno, int questao, out char resposta)
+        {
+            resposta = ' ';
+            while (true)
+            {
+                string texto = Entrada.Texto("Aluno " + aluno + ", questão " + questao + ":", "Entrada de resposta");
+                if (texto == null) return false;
+                texto = texto.ToUpperInvariant();
+                if (texto.Length == 1 && "ABCDE".Contains(texto))
                 {
-                    int acertos = 0;
-                    for (int j = 0; j < 10; j++)
-                    {
-                        if (respostas[i, j] == gabarito[j])
-                        {
-                            acertos++;
-                        }
-                    }
-                    listboxNotas.Items.Add($"Aluno {i + 1}: {acertos} acertos");
+                    resposta = texto[0];
+                    return true;
                 }
+                MessageBox.Show("Resposta inválida! Deve ser A, B, C, D ou E.");
             }
         }
     }

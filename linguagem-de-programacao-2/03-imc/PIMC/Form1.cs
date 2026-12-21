@@ -1,103 +1,71 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Diagnostics.Eventing.Reader;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace PIMC
 {
     public partial class IMC : Form
     {
-        double peso, altura, imc;
-
         public IMC()
         {
             InitializeComponent();
         }
-        private void button3_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
-        private void button2_Click(object sender, EventArgs e)
-        {
-           mskbx1.Clear();
-           mskbx2.Clear();
-           txtboximc.Clear();
-        }
 
         private void mskbx1_Validated(object sender, EventArgs e)
         {
-            if (!double.TryParse(mskbx1.Text, out peso) || (peso == 0))
-            {
-                if (!double.TryParse(txtboximc.Text, out peso))
-                {
-                    MessageBox.Show("Digite um peso válido!");
-                    mskbx1.Focus();
-                }
-            }
+            double peso;
+            if (Preenchido(mskbx1) && !Ler(mskbx1, out peso))
+                MessageBox.Show("Digite um peso válido!");
         }
 
         private void mskbx2_Validated(object sender, EventArgs e)
         {
-            if(!double.TryParse(mskbx2.Text, out altura) || (altura==0))
-            {
+            double altura;
+            if (Preenchido(mskbx2) && !Ler(mskbx2, out altura))
                 MessageBox.Show("Digite uma altura válida!");
-                mskbx2.Focus(); 
-            }
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            imc = peso/(altura*altura);
-            imc = Math.Round(imc, 1);
-            txtboximc.Text= imc.ToString();
+            double peso, altura;
+            if (!Ler(mskbx1, out peso))
+            {
+                MessageBox.Show("Digite um peso válido!");
+                mskbx1.Focus();
+                return;
+            }
+            if (!Ler(mskbx2, out altura))
+            {
+                MessageBox.Show("Digite uma altura válida!");
+                mskbx2.Focus();
+                return;
+            }
 
-
-            if (imc < 18.5)
-            
-                MessageBox.Show("Classificação: MAGREZA \n Grau de Obesidade: 0");
-                
-            
-            else if (imc <= 24.9)
-                
-
-                MessageBox.Show("Classificação: NORMAL \n Grau de Obesidade: 0");
-
-            
-            else if (imc <= 29.9)
-                
-
-                MessageBox.Show("Classificação: SOBREPESO \n Grau de Obesidade: I");
-
-            
-            else if (imc <= 39.9)
-                
-
-                MessageBox.Show("Classificação: OBESIDADE \n Grau de Obesidade: II");
-
-            
-            else
-            
-                MessageBox.Show("Classificação: OBESIDADE GRAVE \n Grau de Obesidade: III");
-
-            
+            double imc = CalculadoraImc.Calcular(peso, altura);
+            txtboximc.Text = imc.ToString("N1");
+            MessageBox.Show("Classificação: " + CalculadoraImc.Classificar(imc));
         }
 
-        private void mskbx1_MaskInputRejected(object sender, MaskInputRejectedEventArgs e)
+        private void button2_Click(object sender, EventArgs e)
         {
-            if (!double.TryParse(mskbx1.Text, out peso) || (peso == 0))
-            {
-                if (!double.TryParse(txtboximc.Text, out peso))
-                {
-                    MessageBox.Show("Digite um peso válido");
+            mskbx1.Clear();
+            mskbx2.Clear();
+            txtboximc.Clear();
+        }
 
-                }
-            }
+        private void button3_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private static bool Preenchido(MaskedTextBox campo)
+        {
+            return campo.MaskedTextProvider.AssignedEditPositionCount > 0;
+        }
+
+        // A máscara devolve espaço nas posições vazias ("75 ,00"), por isso o Replace.
+        private static bool Ler(MaskedTextBox campo, out double valor)
+        {
+            return double.TryParse(campo.Text.Replace(" ", ""), out valor) && valor > 0;
         }
     }
 }

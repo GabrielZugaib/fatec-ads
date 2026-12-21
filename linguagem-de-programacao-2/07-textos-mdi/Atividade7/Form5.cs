@@ -1,15 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace Atividade7
 {
+    /// <summary>Exercício 4: salário bruto com adicional por produção.</summary>
     public partial class Form5 : Form
     {
         public Form5()
@@ -19,48 +13,27 @@ namespace Atividade7
 
         private void btnsalariobruto_Click(object sender, EventArgs e)
         {
-           
-            Double producao;
-            Double salario, gratificacao, salarioBruto;
-
-            if(string.IsNullOrEmpty(txtmatricula.Text) || string.IsNullOrEmpty(txtnome.Text))
+            if (string.IsNullOrWhiteSpace(txtmatricula.Text) || string.IsNullOrWhiteSpace(txtnome.Text))
             {
                 MessageBox.Show("Digite informações em todos os campos!");
                 return;
             }
 
-            if (!Double.TryParse(txtproducao.Text, out producao))
-            {
-                MessageBox.Show("Digite valor de produção válido");
-            }
-            if (!Double.TryParse(txtsalario.Text, out salario))
-            {
-                MessageBox.Show("Digite valor de salário válido");
-            }
-            if (!Double.TryParse(txtgratificacao.Text, out gratificacao))
-            {
-                MessageBox.Show("Digite valor de gratificação válido");
-            }
+            double producao, salario, gratificacao;
+            if (!Ler(txtproducao, "produção", out producao) ||
+                !Ler(txtsalario, "salário", out salario) ||
+                !Ler(txtgratificacao, "gratificação", out gratificacao)) return; // antes avisava e calculava mesmo assim
 
-           
-            int B = producao >= 100 ? 1 : 0;
-            int C = producao >= 120 ? 1 : 0;
-            int D = producao >= 150 ? 1 : 0;
+            double bruto = FolhaProducao.SalarioBruto(salario, producao, gratificacao);
+            MessageBox.Show("O salário bruto final é: " + bruto.ToString("C2"));
+        }
 
-           
-            salarioBruto = salario + salario * ((0.05 * B) + 0.1 * C + 0.1 * D) + gratificacao;
-
-         
-            if (salarioBruto > 7000)
-            {
-                if (producao < 150 || gratificacao <= 0)
-                {
-                    salarioBruto = 7000;
-                }
-            }
-
-            MessageBox.Show("O salário bruto final é: " + salarioBruto.ToString());
+        private static bool Ler(TextBox campo, string nome, out double valor)
+        {
+            if (double.TryParse(campo.Text, out valor) && valor >= 0) return true;
+            MessageBox.Show("Digite um valor de " + nome + " válido!");
+            campo.Focus();
+            return false;
         }
     }
-    
 }

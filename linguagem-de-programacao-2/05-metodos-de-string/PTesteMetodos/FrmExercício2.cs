@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace PTesteMetodos
@@ -19,28 +12,18 @@ namespace PTesteMetodos
 
         private void button1_Click(object sender, EventArgs e)
         {
-
-            if (String.Compare(txtPalavra1.Text, txtPalavra2.Text) == 0)
-                MessageBox.Show("São iguais!");
-            else
-                MessageBox.Show("São Diferentes!");
-
+            bool iguais = string.Equals(txtPalavra1.Text, txtPalavra2.Text, StringComparison.Ordinal);
+            MessageBox.Show(iguais ? "São iguais!" : "São diferentes!");
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            int meio = txtPalavra2.Text.Length / 2;
-
-            string stgNova = txtPalavra2.Text.Substring(0, meio) + txtPalavra1.Text + txtPalavra2.Text.Substring(meio);
-            txtPalavra2.Text = stgNova;
+            txtPalavra2.Text = Frases.InserirNoMeio(txtPalavra2.Text, txtPalavra1.Text);
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-            int meio = txtPalavra1.Text.Length / 2;
-
-            string novaStg = txtPalavra1.Text.Insert(meio, "**");
-            MessageBox.Show( novaStg);
+            MessageBox.Show(Frases.InserirNoMeio(txtPalavra1.Text, "**"));
         }
     }
 }

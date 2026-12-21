@@ -65,6 +65,7 @@
     <Compile Include="FormEx5.Designer.cs">
       <DependentUpon>FormEx5.cs</DependentUpon>
     </Compile>
+    <Compile Include="Entrada.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">

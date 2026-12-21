@@ -42,7 +42,6 @@
             this.ATE300.Size = new System.Drawing.Size(230, 96);
             this.ATE300.TabIndex = 0;
             this.ATE300.Text = "";
-            this.ATE300.TextChanged += new System.EventHandler(this.RichText_TextChanged);
             // 
             // ESPBRANCO
             // 

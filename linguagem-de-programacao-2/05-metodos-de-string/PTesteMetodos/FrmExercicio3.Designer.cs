@@ -65,7 +65,6 @@
             this.textBox2.Name = "textBox2";
             this.textBox2.Size = new System.Drawing.Size(193, 22);
             this.textBox2.TabIndex = 10;
-            this.textBox2.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
             // 
             // textBox1
             // 
@@ -92,7 +91,6 @@
             this.label1.Size = new System.Drawing.Size(64, 16);
             this.label1.TabIndex = 7;
             this.label1.Text = "Palavra 1";
-            this.label1.Click += new System.EventHandler(this.label1_Click);
             // 
             // FrmExercicio3
             // 

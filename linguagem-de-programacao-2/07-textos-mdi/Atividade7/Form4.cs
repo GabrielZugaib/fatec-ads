@@ -1,15 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace Atividade7
 {
+    /// <summary>Exercício 3: palíndromo, sem ligar para acento, espaço e pontuação.</summary>
     public partial class Form4 : Form
     {
         public Form4()
@@ -19,20 +13,11 @@ namespace Atividade7
 
         private void btntestepalindromo_Click(object sender, EventArgs e)
         {
-             
-        
-            String frase = richTextBox1.Text.ToUpper().Replace(" ", "");
-            String fraseInvertida = new string(frase.Reverse().ToArray());
-
-
-            if (frase == fraseInvertida)
-            {
-                MessageBox.Show(fraseInvertida + "\n É palíndromo!");
-            }
+            string limpa = Textos.Normalizar(richTextBox1.Text);
+            if (limpa == "")
+                MessageBox.Show("Digite uma palavra ou frase!");
             else
-            {
-                MessageBox.Show(fraseInvertida + "\n Não é palíndromo!");
-            }
+                MessageBox.Show(limpa + (Textos.EhPalindromo(richTextBox1.Text) ? "\nÉ palíndromo!" : "\nNão é palíndromo!"));
         }
     }
 }

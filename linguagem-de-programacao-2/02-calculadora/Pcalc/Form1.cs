@@ -1,30 +1,54 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace Pcalc
 {
     public partial class FormCalculadora : Form
     {
-        double num1, num2, resultado;
+        public FormCalculadora()
+        {
+            InitializeComponent();
+        }
+
+        private void textBox1_Validated(object sender, EventArgs e)
+        {
+            AvisarSeInvalido(textnum1);
+        }
 
         private void textBox2_Validated(object sender, EventArgs e)
         {
-            if (!double.TryParse(textnum2.Text, out num2) || (num2 == 0))
-            { MessageBox.Show("Digite um número diferente de 0!");
-                textnum2.Focus();
-            }
+            AvisarSeInvalido(textnum2);
         }
 
-        private void bsair_Click(object sender, EventArgs e)
+        private void bmais_Click(object sender, EventArgs e)
         {
-            Close();
+            double a, b;
+            if (LerNumeros(out a, out b)) Mostrar(a + b);
+        }
+
+        private void bmenos_Click(object sender, EventArgs e)
+        {
+            double a, b;
+            if (LerNumeros(out a, out b)) Mostrar(a - b);
+        }
+
+        private void bmult_Click(object sender, EventArgs e)
+        {
+            double a, b;
+            if (LerNumeros(out a, out b)) Mostrar(a * b);
+        }
+
+        private void bdiv_Click(object sender, EventArgs e)
+        {
+            double a, b;
+            if (!LerNumeros(out a, out b)) return;
+            if (b == 0) // o zero só é proibido aqui; nas outras contas ele vale
+            {
+                MessageBox.Show("Não dá para dividir por zero!");
+                textnum2.Focus();
+                return;
+            }
+            Mostrar(a / b);
         }
 
         private void blimpar_Click(object sender, EventArgs e)
@@ -34,43 +58,37 @@ namespace Pcalc
             textresultado.Clear();
         }
 
-        private void bmais_Click(object sender, EventArgs e)
+        private void bsair_Click(object sender, EventArgs e)
         {
-            resultado=(num1+ num2);
-            textresultado.Text = resultado.ToString();
+            Close();
         }
 
-        private void bmenos_Click(object sender, EventArgs e)
+        // Lê os campos na hora da conta: guardar em variável da classe fazia
+        // a calculadora usar o número antigo depois de Limpar.
+        private bool LerNumeros(out double a, out double b)
         {
-            resultado=(num1- num2);
-            textresultado.Text = resultado.ToString();
+            b = 0;
+            return LerNumero(textnum1, "primeiro", out a) && LerNumero(textnum2, "segundo", out b);
         }
 
-        private void bmult_Click(object sender, EventArgs e)
+        private static bool LerNumero(TextBox campo, string qual, out double valor)
         {
-            resultado = (num1 * num2);
-            textresultado.Text = resultado.ToString();
+            if (double.TryParse(campo.Text, out valor)) return true;
+            MessageBox.Show("Digite o " + qual + " número!");
+            campo.Focus();
+            return false;
         }
 
-        private void bdiv_Click(object sender, EventArgs e)
+        private static void AvisarSeInvalido(TextBox campo)
         {
-            resultado = (num1/num2);
-            textresultado.Text = resultado.ToString();
-        }
-
-        public FormCalculadora()
-        {
-         InitializeComponent();
-        }
-        private void textBox1_Validated(object sender, EventArgs e)
-        {
-            if (!double.TryParse(textnum1.Text, out num1))
-            {
+            double valor;
+            if (campo.Text != "" && !double.TryParse(campo.Text, out valor))
                 MessageBox.Show("Por favor digite um número!");
-                    textnum1.Focus();
-            }
         }
 
-
+        private void Mostrar(double resultado)
+        {
+            textresultado.Text = resultado.ToString();
+        }
     }
 }

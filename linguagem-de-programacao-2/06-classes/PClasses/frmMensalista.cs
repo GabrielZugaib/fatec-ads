@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace PClasses
@@ -17,38 +10,41 @@ namespace PClasses
             InitializeComponent();
         }
 
+        // Cria com o construtor vazio e preenche pelas propriedades.
         private void btnInstMensal_Click(object sender, EventArgs e)
         {
-            Mensalista objMensalista = new Mensalista();
+            int matricula;
+            double salario;
+            DateTime entrada;
+            if (!LerCampos(out matricula, out salario, out entrada)) return;
 
-            objMensalista.NomeEmpregado = txtnome.Text;
-            objMensalista.Matricula = Convert.ToInt32(txtmatricula.Text);
-            objMensalista.DataEntradaEmpresa = Convert.ToDateTime(txtdataentrada.Text);
-            objMensalista.SalarioMensal = Convert.ToDouble(txtsalario.Text);
-
-
-            MessageBox.Show("Nome=" + objMensalista.NomeEmpregado + "\n"+
-                "Matricula="+objMensalista.Matricula+"\n"+
-                "Tempo Trabalho="+objMensalista.TempoTrabalho()+"\n"+
-                "Salario Final="+objMensalista.SalarioBruto().ToString("N2"));
-
+            Mensalista mensalista = new Mensalista();
+            mensalista.Matricula = matricula;
+            mensalista.NomeEmpregado = txtnome.Text;
+            mensalista.DataEntradaEmpresa = entrada;
+            mensalista.SalarioMensal = salario;
+            MessageBox.Show(mensalista.ToString());
         }
 
+        // Cria já preenchido, pelo construtor com parâmetros.
         private void btnIntMensalPara_Click(object sender, EventArgs e)
         {
-            Mensalista ObjMensalista = new Mensalista(
-                Convert.ToInt32(txtmatricula.Text),
-                txtnome.Text,
-                Convert.ToDateTime(txtdataentrada.Text),
-                Convert.ToDouble(txtsalario.Text));
+            int matricula;
+            double salario;
+            DateTime entrada;
+            if (!LerCampos(out matricula, out salario, out entrada)) return;
 
-            MessageBox.Show("Nome=" + ObjMensalista.NomeEmpregado + "\n" +
-               "Matricula=" + ObjMensalista.Matricula + "\n" +
-               "Tempo Trabalho=" + ObjMensalista.TempoTrabalho() + "\n" +
-               "Salario Final=" + ObjMensalista.SalarioBruto().ToString("N2"));
+            Mensalista mensalista = new Mensalista(matricula, txtnome.Text, entrada, salario);
+            MessageBox.Show(mensalista + "\nEmpresa: " + Empregado.Empresa);
+        }
 
-            MessageBox.Show(Mensalista.Empresa);
-            MessageBox.Show($"Empresa: {Mensalista.Empresa}");
+        private bool LerCampos(out int matricula, out double salario, out DateTime entrada)
+        {
+            salario = 0;
+            entrada = DateTime.MinValue;
+            return Leitura.Inteiro(txtmatricula, "Matrícula", out matricula) &&
+                   Leitura.Numero(txtsalario, "Salário", out salario) &&
+                   Leitura.Data(txtdataentrada, "Data de entrada", out entrada);
         }
     }
 }

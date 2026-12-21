@@ -1,105 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PFerramenta
 {
     internal class Fabricante
     {
-        public int IdFabricante { get; set;}
+        public int IdFabricante { get; set; }
         public string NomeFantasia { get; set; }
-        
-            public DataTable Listar()
-            {
-            SqlDataAdapter daFabricante;
-            DataTable dtFabricante = new DataTable();
 
-            try
-            {
-                daFabricante = new SqlDataAdapter("SELECT * FROM FABRICANTE", frmPrincipal.conexao);
-                daFabricante.Fill(dtFabricante);
-                daFabricante.FillSchema(dtFabricante, SchemaType.Source);
-
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            return dtFabricante;          
-            }
+        public DataTable Listar()
+        {
+            return Banco.Listar("FABRICANTE", "SELECT id, nomefantasia FROM FABRICANTE ORDER BY nomefantasia");
+        }
 
         public int Salvar()
         {
-            int retorno = 0;
-
-            try
-            {
-
-                SqlCommand mycommand;
-                mycommand = new SqlCommand("INSERT INTO FABRICANTE (nomefantasia) VALUES (@nomeFantasia)", frmPrincipal.conexao);
-                mycommand.Parameters.Add(new SqlParameter("@nomeFantasia", SqlDbType.VarChar));
-                mycommand.Parameters["@nomeFantasia"].Value = NomeFantasia;
-                retorno = mycommand.ExecuteNonQuery();
-            }
-            catch(Exception ex)
-            {
-                throw ex;
-
-            }
-            return retorno;
+            return Banco.Executar("INSERT INTO FABRICANTE (nomefantasia) VALUES (@nome)",
+                Banco.Param("@nome", SqlDbType.VarChar, NomeFantasia));
         }
-           
+
         public int Alterar()
-        { 
-    
-        int retorno = 0;
-
-            try
-            {
-                SqlCommand mycommand;
-
-                mycommand = new SqlCommand("UPDATE FABRICANTE SET nomeFantasia = @nomeFantasia WHERE id = @idfabricante", frmPrincipal.conexao); ///////////////////////
-                mycommand.Parameters.Add(new SqlParameter("@idfabricante",SqlDbType.Int));
-                mycommand.Parameters.Add(new SqlParameter("@nomefantasia", SqlDbType.VarChar));
-                mycommand.Parameters["@idfabricante"].Value = IdFabricante;
-                mycommand.Parameters["@nomefantasia"].Value = NomeFantasia;
-
-
-                retorno = mycommand.ExecuteNonQuery();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            return retorno;
+        {
+            return Banco.Executar("UPDATE FABRICANTE SET nomefantasia = @nome WHERE id = @id",
+                Banco.Param("@nome", SqlDbType.VarChar, NomeFantasia),
+                Banco.Param("@id", SqlDbType.Int, IdFabricante));
         }
 
         public int Excluir()
         {
-            int retorno = 0;
-
-            try
-            {
-                SqlCommand mycommand;
-                mycommand = new SqlCommand("DELETE FROM FABRICANTE WHERE id=@idfabricante", frmPrincipal.conexao);
-
-                mycommand.Parameters.Add(new SqlParameter("@idfabricante",SqlDbType.Int));
-                mycommand.Parameters["@idfabricante"].Value = IdFabricante;
-
-                retorno = mycommand.ExecuteNonQuery();
-                            
-            }
-            catch(Exception ex)
-            {
-                throw ex;
-            }
-
-            return retorno;
+            return Banco.Executar("DELETE FROM FABRICANTE WHERE id = @id",
+                Banco.Param("@id", SqlDbType.Int, IdFabricante));
         }
-
     }
 }

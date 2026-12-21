@@ -86,7 +86,7 @@
             // mskbx1
             // 
             this.mskbx1.Location = new System.Drawing.Point(311, 103);
-            this.mskbx1.Mask = "00.00";
+            this.mskbx1.Mask = "990.00";
             this.mskbx1.Name = "mskbx1";
             this.mskbx1.Size = new System.Drawing.Size(184, 26);
             this.mskbx1.TabIndex = 1;

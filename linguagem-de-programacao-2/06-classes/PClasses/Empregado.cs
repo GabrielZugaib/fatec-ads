@@ -1,50 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace PClasses
 {
-    abstract internal class Empregado
+    /// <summary>Classe abstrata: guarda o que todo empregado tem e deixa o salário para as filhas.</summary>
+    internal abstract class Empregado
     {
-        public static string Empresa = "Apple";
-        private int matricula; //Atributo
-        private string nomeEmpregado;
-        private DateTime dataEntradaEmpresa;
+        public const string Empresa = "Apple"; // é da classe, não de cada objeto
 
-        public int Matricula //Propriedade
-        {
-            get { return matricula; }
-            set { matricula = value; }
-        }
+        public int Matricula { get; set; }
+        public string NomeEmpregado { get; set; }
+        public DateTime DataEntradaEmpresa { get; set; }
 
-        public string NomeEmpregado
-        { 
-            get { return nomeEmpregado; } 
-            set { nomeEmpregado = value; } 
-        
-        }
-        public DateTime DataEntradaEmpresa
-        { 
-          get { return dataEntradaEmpresa; } 
-          set { dataEntradaEmpresa = value; } 
-        
-        }
-        public virtual int TempoTrabalho()
-        {
-            //Representa um intervalo de tempo
-            TimeSpan span = DateTime.Today.Subtract(dataEntradaEmpresa);
-            return (span.Days);
-        }
         public abstract double SalarioBruto();
 
-        public Empregado() //Constructor
+        /// <summary>Dias desde a entrada na empresa.</summary>
+        public virtual int TempoTrabalho()
         {
-            System.Windows.Forms.MessageBox.Show("Aqui é Empregado");
+            return DateTime.Today.Subtract(DataEntradaEmpresa).Days;
         }
 
-
-        
+        public override string ToString()
+        {
+            return "Nome: " + NomeEmpregado +
+                   "\nMatrícula: " + Matricula +
+                   "\nTempo de trabalho: " + TempoTrabalho() + " dias" +
+                   "\nSalário bruto: " + SalarioBruto().ToString("N2");
+        }
     }
 }

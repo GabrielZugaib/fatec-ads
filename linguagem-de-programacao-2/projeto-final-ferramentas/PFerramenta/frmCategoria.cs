@@ -1,22 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+using System;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PFerramenta
 {
-    public partial class frmCategoria: Form
+    public partial class frmCategoria : Form
     {
-
-        private BindingSource bnCategoria = new BindingSource();
-        private bool bInclusao = false;
-        private DataSet dsCategoria = new DataSet();
-
+        private readonly BindingSource bnCategoria = new BindingSource();
+        private bool incluindo;
 
         public frmCategoria()
         {
@@ -25,133 +16,82 @@ namespace PFerramenta
 
         private void frmCategoria_Load(object sender, EventArgs e)
         {
-            try
+            Tentar(delegate
             {
-                Categoria RegCat = new Categoria();
-                dsCategoria.Tables.Add(RegCat.Listar());
-                bnCategoria.DataSource = dsCategoria.Tables["CATEGORIA"];
+                Recarregar();
                 dgvCategoria.DataSource = bnCategoria;
                 bnvCategoria.BindingSource = bnCategoria;
-
-                txtId.DataBindings.Add("TEXT", bnCategoria, "id");
-                txtDescricao.DataBindings.Add("TEXT", bnCategoria, "descricao");
-            }
-            catch(Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
+                txtId.DataBindings.Add("Text", bnCategoria, "id");
+                txtDescricao.DataBindings.Add("Text", bnCategoria, "descricao");
+            });
         }
 
         private void btnNovoRegistro_Click(object sender, EventArgs e)
         {
-            if(tbCategoria.SelectedIndex ==0)
-            {
-                tbCategoria.SelectTab(1);
-            }
-
+            tbCategoria.SelectTab(1);
             bnCategoria.AddNew();
-            txtDescricao.Enabled = true;
-            txtDescricao.Focus();
-            btnSalvar.Enabled = true;
-            btnAlterar.Enabled = false;
-            btnNovoRegistro.Enabled = false;
-            btnExcluir.Enabled = false;
-            btnCancelar.Enabled = true;
-            bInclusao = true;
-        }
-
-        private void btnSalvar_Click(object sender, EventArgs e)
-        {
-            if(txtDescricao.Text==""||(txtDescricao.Text.Replace(" ","").Length<5))
-            {
-                MessageBox.Show("Categoria Inválida!");
-            }
-            else
-            {
-                Categoria RegCat = new Categoria();
-                RegCat.IdCategoria = Convert.ToInt16(txtId.Text);
-                RegCat.Descrição = txtDescricao.Text;
-                if(bInclusao)
-                {
-                    if(RegCat.Salvar()>0)
-                    {
-                        MessageBox.Show("Categoria adicionada com sucesso!");
-                        
-                        txtId.Enabled = false;
-                        txtDescricao.Enabled = false;
-                        btnSalvar.Enabled = false;
-                        btnAlterar.Enabled = true;
-                        btnNovoRegistro.Enabled = true;
-                        btnExcluir.Enabled = true;
-                        btnCancelar.Enabled = false;
-                        bInclusao = false;
-
-                        dsCategoria.Tables.Clear();
-                        dsCategoria.Tables.Add(RegCat.Listar());
-                        bnCategoria.DataSource = dsCategoria.Tables["CATEGORIA"];
-
-                    }
-                    else
-                    {
-                        MessageBox.Show("Erro ao gravar categoria!");
-                    }
-
-                }
-                else
-                {
-                    if (RegCat.Alterar()>0)
-                    {
-                        MessageBox.Show("Categoria adicionada com sucesso!");
-
-                        txtId.Enabled = false;
-                        txtDescricao.Enabled = false;
-                        btnSalvar.Enabled = false;
-                        btnAlterar.Enabled = true;
-                        btnNovoRegistro.Enabled = true;
-                        btnExcluir.Enabled = true;
-                        btnCancelar.Enabled = false;
-
-                        dsCategoria.Tables.Clear();
-                        dsCategoria.Tables.Add(RegCat.Listar());
-                        bnCategoria.DataSource = dsCategoria.Tables["CATEGORIA"];
-
-                    }
-                    else
-                    {
-                        MessageBox.Show("Erro ao alterar categoria!");
-                    }
-
-                }
-            }
+            Editar(true);
+            incluindo = true;
         }
 
         private void btnAlterar_Click(object sender, EventArgs e)
         {
-            if(tbCategoria.SelectedIndex == 0)
+            if (bnCategoria.Current == null) return;
+            tbCategoria.SelectTab(1);
+            Editar(true);
+            incluindo = false;
+        }
+
+        private void btnSalvar_Click(object sender, EventArgs e)
+        {
+            string texto = txtDescricao.Text.Trim();
+            if (texto.Length < 5)
             {
-                tbCategoria.SelectTab(1);
+                MessageBox.Show("Categoria inválida: use pelo menos 5 letras.");
+                txtDescricao.Focus();
+                return;
             }
 
-            txtDescricao.Enabled = true;
-            txtDescricao.Focus();
-            btnSalvar.Enabled = true;
-            btnAlterar.Enabled = false;
-            btnNovoRegistro.Enabled = false;
-            btnExcluir.Enabled = false;
-            btnCancelar.Enabled = true;
-            bInclusao = false;
+            Tentar(delegate
+            {
+                Categoria registro = new Categoria { Descricao = texto };
+                bool gravou;
+                if (incluindo)
+                {
+                    gravou = registro.Salvar() > 0;
+                }
+                else
+                {
+                    registro.IdCategoria = IdAtual();
+                    gravou = registro.Alterar() > 0;
+                }
+
+                MessageBox.Show(!gravou ? "Erro ao gravar!" : incluindo ? "Categoria adicionada com sucesso!" : "Categoria alterada com sucesso!");
+                if (!gravou) return;
+                Editar(false);
+                Recarregar();
+            });
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             bnCategoria.CancelEdit();
-            txtDescricao.Enabled = false;
-            btnSalvar.Enabled = false;
-            btnAlterar.Enabled = true;
-            btnNovoRegistro.Enabled = true;
-            btnExcluir.Enabled = true;
-            btnCancelar.Enabled = false;
-            bInclusao = false;
+            Editar(false);
+        }
+
+        private void btnExcluir_Click(object sender, EventArgs e)
+        {
+            if (bnCategoria.Current == null) return;
+            tbCategoria.SelectTab(1);
+            if (MessageBox.Show("Confirma a exclusão?", "Excluir", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
+            Tentar(delegate
+            {
+                Categoria registro = new Categoria { IdCategoria = IdAtual() };
+                MessageBox.Show(registro.Excluir() > 0 ? "Categoria excluída com sucesso!" : "Erro ao excluir!");
+                Recarregar();
+            });
         }
 
         private void btnSair_Click(object sender, EventArgs e)
@@ -159,34 +99,40 @@ namespace PFerramenta
             Close();
         }
 
-        private void btnExcluir_Click(object sender, EventArgs e)
+        private int IdAtual()
         {
-            if(tbCategoria.SelectedIndex == 0)
+            return Convert.ToInt32(((DataRowView)bnCategoria.Current)["id"]);
+        }
 
+        private void Recarregar()
+        {
+            bnCategoria.DataSource = new Categoria().Listar();
+        }
+
+        // Liga e desliga os campos num lugar só; antes o bloco se repetia em cada botão e um deles ficou para trás.
+        private void Editar(bool ligado)
+        {
+            txtDescricao.Enabled = ligado;
+            btnSalvar.Enabled = ligado;
+            btnCancelar.Enabled = ligado;
+            btnNovoRegistro.Enabled = !ligado;
+            btnAlterar.Enabled = !ligado;
+            btnExcluir.Enabled = !ligado;
+            dgvCategoria.Enabled = !ligado;
+            bnvCategoria.Enabled = !ligado; // trocar de linha no meio da edição gravaria no registro errado
+            if (ligado) txtDescricao.Focus();
+        }
+
+        private static void Tentar(Action acao)
+        {
+            try
             {
-                tbCategoria.SelectTab(1);
-
+                acao();
             }
-
-            if (MessageBox.Show("Confima exclusão?", "Yes or No",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
+            catch (Exception ex)
             {
-                Categoria RegCat = new Categoria();
-                RegCat.IdCategoria = Convert.ToInt16(txtId.Text);
-                
-                if(RegCat.Excluir()>0) 
-                {
-                    MessageBox.Show("Categoria excluída com sucesso!");
-
-                    Categoria R = new Categoria();
-                    dsCategoria.Tables.Clear();
-                    dsCategoria.Tables.Add(R.Listar());
-                    bnCategoria.DataSource = dsCategoria.Tables["CATEGORIA"];
-                }
-                else
-                {
-                    MessageBox.Show("Erro ao excluir categoria!");
-                }
+                MessageBox.Show(Banco.Explicar(ex));
             }
-        }      
+        }
     }
 }

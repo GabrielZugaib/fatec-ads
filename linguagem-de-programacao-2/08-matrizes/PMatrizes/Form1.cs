@@ -1,15 +1,7 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using Microsoft.VisualBasic;
 
 namespace PMatrizes
 {
@@ -20,106 +12,66 @@ namespace PMatrizes
             InitializeComponent();
         }
 
+        // Ex. 1: até 20 números, mostrados de trás para a frente.
         private void button1_Click(object sender, EventArgs e)
         {
-            int[] vetor = new int[20];
-            string auxiliar = "";
-
-            for (int i = 0; i < vetor.Length; i++)
+            List<int> numeros = new List<int>();
+            while (numeros.Count < 20)
             {
-                auxiliar = Interaction.InputBox("Digite o número", "Entrada de dados");
-
-                if (auxiliar == "")
-                {
-                    break;
-                }
-
-                if (!int.TryParse(auxiliar, out vetor[i]))
-                {
-                    MessageBox.Show("Digite número válido!");
-                    i--;
-                }
+                int numero;
+                string texto = Entrada.Texto("Digite o número " + (numeros.Count + 1) + " de 20", "Entrada de dados");
+                if (texto == null) break; // Cancelar mostra só o que já foi digitado
+                if (int.TryParse(texto, out numero)) numeros.Add(numero);
+                else MessageBox.Show("Digite número válido!");
             }
-            Array.Reverse(vetor);
-            auxiliar = "";
-
-            foreach (int x in vetor)
-            {
-                auxiliar += x + "\n";
-            }
-            MessageBox.Show(auxiliar,"REVERSO");
-
-            //ou auxiliar="";
-            //auxiliar=string.Join("\n,vetor");
-            //MessageBox.Show(auxiliar);
-
+            if (numeros.Count == 0) return;
+            numeros.Reverse();
+            MessageBox.Show(string.Join("\n", numeros), "REVERSO");
         }
 
+        // Ex. 2: ArrayList com remoção pelo valor.
         private void btnex2_Click(object sender, EventArgs e)
         {
-            string mensagem = "";
-            ArrayList alunos = new ArrayList()
+            ArrayList alunos = new ArrayList
             {
                 "Ana", "André", "Beatriz", "Camila", "João",
                 "Joana", "Otávio", "Marcelo", "Pedro", "Thais"
             };
-
             alunos.Remove("Otávio");
-
-            foreach (string aluno in alunos)
-            {
-                mensagem += aluno + "\n";
-            }
-            MessageBox.Show(mensagem, "Alunos");
+            MessageBox.Show(string.Join("\n", alunos.ToArray()), "Alunos");
         }
 
+        // Ex. 3: matriz 20 x 3 com as notas e a média de cada aluno.
         private void btnex3_Click(object sender, EventArgs e)
         {
-            double [,] notas = new double [20,3];
-            string auxiliar = "";
-            double media=0;
-            string stringona = "";
-
-            for(int i = 0;i < 20;i++)
+            const int Alunos = 20, Notas = 3;
+            double[,] notas = new double[Alunos, Notas];
+            string resumo = "";
+            for (int i = 0; i < Alunos; i++)
             {
-                media = 0;
-
-                for (int j = 0; j < 3; j++)
+                double soma = 0;
+                for (int j = 0; j < Notas; j++)
                 {
-                    auxiliar = Interaction.InputBox($"Digite a nota do {j + 1}ª aluno{i + 1}.", "Entrada de notas");
-                    if (!double.TryParse(auxiliar, out notas[i, j]) || (notas[i, j] < 0) || (notas[i,j]>10) )
-                            {
-                            MessageBox.Show("Nota Inválida!");
-                            j--;
-                            }
-                    else
+                    if (!Entrada.Nota("Digite a " + (j + 1) + "ª nota do aluno " + (i + 1) + ".", out notas[i, j]))
                     {
-                        media += notas[i, j];
-                        
+                        if (resumo != "") MessageBox.Show(resumo, "Médias (incompleto)");
+                        return;
                     }
-                                                 
+                    soma += notas[i, j];
                 }
-
-                media = media / 3;
-                stringona += "Aluno" + (i+1)+ ":" + "Média:" + media.ToString("N2")+"\n";
-                stringona+=$"Aluno: {i+1} Média: {media.ToString("N2")} \n";
-
+                resumo += "Aluno " + (i + 1) + ": média " + (soma / Notas).ToString("N2") + "\n";
             }
-            MessageBox.Show(stringona);
+            MessageBox.Show(resumo, "Médias");
         }
 
         private void btnex4_Click(object sender, EventArgs e)
         {
-            FormEx4 obj4 = new FormEx4();
-            obj4.Show();
-            //--------------------
+            new FormEx4().Show();
         }
 
         private void btnEx5_Click(object sender, EventArgs e)
         {
-            FormEx5 obj5 = new FormEx5();
-            obj5.Show();
-            //--------------------
+            new FormEx5().Show();
         }
 
         private void button1_Click_1(object sender, EventArgs e)

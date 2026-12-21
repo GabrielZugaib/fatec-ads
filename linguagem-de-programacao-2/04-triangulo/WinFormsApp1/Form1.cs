@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.Eventing.Reader;
+using System;
+using System.Windows.Forms;
 
 namespace WinFormsApp1
 {
@@ -9,12 +10,27 @@ namespace WinFormsApp1
             InitializeComponent();
         }
 
+        private void btnverificar_Click(object sender, EventArgs e)
+        {
+            double a, b, c;
+            if (!Ler(txtbm1, out a) || !Ler(txtbm2, out b) || !Ler(txtbm3, out c)) return;
+
+            string tipo = Triangulo.Classificar(a, b, c);
+            if (tipo == null)
+            {
+                MessageBox.Show("Esses lados não formam um triângulo: cada lado tem de ser menor que a soma dos outros dois.");
+                txtbm1.Focus();
+                return;
+            }
+            MessageBox.Show("Triângulo " + tipo + "!");
+        }
+
         private void btnlimpar_Click(object sender, EventArgs e)
         {
-
             txtbm1.Clear();
             txtbm2.Clear();
             txtbm3.Clear();
+            txtbm1.Focus();
         }
 
         private void btnsair_Click(object sender, EventArgs e)
@@ -22,62 +38,23 @@ namespace WinFormsApp1
             Close();
         }
 
+        private void txtbm1_Validated(object sender, EventArgs e) { AvisarSeInvalido(txtbm1); }
+        private void txtbm2_Validated(object sender, EventArgs e) { AvisarSeInvalido(txtbm2); }
+        private void txtbm3_Validated(object sender, EventArgs e) { AvisarSeInvalido(txtbm3); }
 
-        Double medida1, medida2, medida3;
-
-        private void btnverificar_Click(object sender, EventArgs e)
+        private static bool Ler(TextBox campo, out double valor)
         {
-           
-            if ((medida1 + medida2 <= medida3) ||
-                (medida1 + medida3 <= medida2) ||
-                medida2 + medida3 <= medida1)
-            {
-                MessageBox.Show("Valores Inválidos! Um dos lados é maior que a soma dos outros dois!");
-                txtbm1.Focus();
-            }
-            else if (medida1 == medida2 && medida2 == medida3)
-            {
-                MessageBox.Show("Triângulo Equilátero!");
-            }
-            else if (medida1 == medida2 || medida2 == medida3 || medida1 == medida3)
-            {
-                MessageBox.Show("Triângulo Isóceles!");
-            }
-            else
-            {
-                MessageBox.Show("Triângulo Escaleno!");
-            }
+            if (double.TryParse(campo.Text, out valor) && valor > 0) return true;
+            MessageBox.Show("Digite um número maior que zero!");
+            campo.Focus();
+            return false;
         }
 
-        private void txtbm1_Validated(object sender, EventArgs e)
+        private static void AvisarSeInvalido(TextBox campo)
         {
-            if (!Double.TryParse(txtbm1.Text, out medida1)||medida1==0)
-
-            {
-                MessageBox.Show("Valores inválidos! Digite somente números não nulos!");
-                txtbm1.Focus();
-                
-            }
-        }
-        private void txtbm2_Validated(object sender, EventArgs e)
-        {
-            if (!Double.TryParse(txtbm2.Text, out medida2) || medida2 == 0)
-
-            {
-                MessageBox.Show("Valores inválidos! Digite somente números não nulos!");
-                txtbm2.Focus();
-
-            }
-        }
-        private void txtbm3_Validated(object sender, EventArgs e)
-        {
-            if (!Double.TryParse(txtbm3.Text, out medida3) || medida3 == 0)
-
-            {
-                MessageBox.Show("Valores inválidos! Digite somente números não nulos!");
-                txtbm3.Focus();
-
-            }
+            double valor;
+            if (campo.Text != "" && !(double.TryParse(campo.Text, out valor) && valor > 0))
+                MessageBox.Show("Digite um número maior que zero!");
         }
     }
 }

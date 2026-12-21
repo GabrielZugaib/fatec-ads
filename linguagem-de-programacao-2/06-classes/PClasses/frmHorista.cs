@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace PClasses
@@ -19,18 +12,25 @@ namespace PClasses
 
         private void btnInstMensal_Click(object sender, EventArgs e)
         {
-            Horista objHorista= new Horista();
+            int matricula, faltas;
+            double salarioHora, horas;
+            DateTime entrada;
+            if (!Leitura.Inteiro(txtmatricula, "Matrícula", out matricula) ||
+                !Leitura.Numero(txtsalario, "Salário por hora", out salarioHora) ||
+                !Leitura.Numero(txthora, "Número de horas", out horas) ||
+                !Leitura.Data(txtdataentrada, "Data de entrada", out entrada) ||
+                !Leitura.Inteiro(txtfalta, "Dias de falta", out faltas)) return;
 
-            objHorista.NomeEmpregado = txtnome.Text;
-            objHorista.Matricula = Convert.ToInt32(txtmatricula.Text);
-            objHorista.DataEntradaEmpresa = Convert.ToDateTime(txtdataentrada.Text);
-            objHorista.SalarioHora = Convert.ToDouble(txtsalario.Text);
-            objHorista.DiasFalta = Convert.ToInt32(txtfalta.Text);
-
-            MessageBox.Show("Nome=" + objHorista.NomeEmpregado + "\n" +
-               "Matricula=" + objHorista.Matricula + "\n" +
-               "Tempo Trabalho=" + objHorista.TempoTrabalho() + "\n" +
-               "Salario =" + objHorista.SalarioBruto().ToString("N2"));
+            Horista horista = new Horista
+            {
+                Matricula = matricula,
+                NomeEmpregado = txtnome.Text,
+                DataEntradaEmpresa = entrada,
+                SalarioHora = salarioHora,
+                NumeroHora = horas, // faltava esta linha: o salário saía sempre 0
+                DiasFalta = faltas
+            };
+            MessageBox.Show(horista.ToString());
         }
     }
 }
